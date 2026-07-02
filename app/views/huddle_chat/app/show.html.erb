@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= HuddleChat.app_name %></title>
+    <meta name="csrf-token" content="<%= form_authenticity_token %>">
+    <script>
+      window.HUDDLE_CHAT = <%= huddle_bootstrap.to_json.html_safe %>;
+    </script>
+  </head>
+  <body>
+    <div id="huddle-chat-root"></div>
+    <%= javascript_include_tag "huddle_chat/huddle_chat", defer: true %>
+  </body>
+</html>

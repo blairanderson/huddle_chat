@@ -1,0 +1,14 @@
+alice:
+  name: Alice
+  email: alice@example.com
+  admin: false
+
+bob:
+  name: Bob
+  email: bob@example.com
+  admin: false
+
+admin:
+  name: Admin
+  email: admin@example.com
+  admin: true

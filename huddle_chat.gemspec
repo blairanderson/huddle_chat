@@ -5,22 +5,20 @@ Gem::Specification.new do |spec|
   spec.version     = HuddleChat::VERSION
   spec.authors     = [ "Blair Anderson" ]
   spec.email       = [ "blair81@gmail.com" ]
-  spec.homepage    = "TODO"
-  spec.summary     = "TODO: Summary of HuddleChat."
-  spec.description = "TODO: Description of HuddleChat."
+  spec.homepage    = "https://github.com/blairanderson/huddle_chat"
+  spec.summary     = "Self-hostable ChatGPT-style team chat as a mountable Rails engine (OpenRouter)."
+  spec.description = "HuddleChat is an open-source, self-hostable team chat product packaged as a " \
+                     "mountable Rails engine. It defers auth to the host app (Blazer pattern), streams " \
+                     "tokens from OpenRouter over SSE/cable/JSON, and captures per-user usage analytics."
   spec.license     = "MIT"
 
-  # Prevent pushing this gem to RubyGems.org. To allow pushes either set the "allowed_push_host"
-  # to allow pushing to a single host or delete this section to allow pushing to any host.
-  spec.metadata["allowed_push_host"] = "TODO: Set to 'http://mygemserver.com'"
-
-  spec.metadata["homepage_uri"] = spec.homepage
-  spec.metadata["source_code_uri"] = "TODO: Put your gem's public repo URL here."
-  spec.metadata["changelog_uri"] = "TODO: Put your gem's CHANGELOG.md URL here."
+  spec.metadata["source_code_uri"] = spec.homepage
+  spec.metadata["changelog_uri"]   = "#{spec.homepage}/blob/main/CHANGELOG.md"
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
     Dir["{app,config,db,lib}/**/*", "MIT-LICENSE", "Rakefile", "README.md"]
   end
 
-  spec.add_dependency "rails", ">= 8.1.3"
+  spec.add_dependency "rails", ">= 7.1", "< 9"
+  spec.add_dependency "faraday", "~> 2.0"
 end

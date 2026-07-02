@@ -1,0 +1,28 @@
+alice_user_msg:
+  conversation: alice_private
+  user: alice
+  resource: acme (Team)
+  role: user
+  content: "Hi there"
+
+alice_assistant_msg:
+  conversation: alice_private
+  resource: acme (Team)
+  role: assistant
+  content: "Hello! How can I help?"
+  model_slug: "openai/gpt-4o-mini"
+  prompt_tokens: 10
+  completion_tokens: 20
+  cost_micros: 500
+  completed_at: <%= 1.hour.ago %>
+
+alice_assistant_msg_2:
+  conversation: alice_published
+  resource: acme (Team)
+  role: assistant
+  content: "Another reply"
+  model_slug: "openai/gpt-4o-mini"
+  prompt_tokens: 5
+  completion_tokens: 15
+  cost_micros: 300
+  completed_at: <%= 1.day.ago %>

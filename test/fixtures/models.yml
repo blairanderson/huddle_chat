@@ -1,0 +1,22 @@
+gpt4o_mini:
+  slug: "openai/gpt-4o-mini"
+  name: "GPT-4o mini"
+  context_length: 128000
+  prompt_price_micros: 15
+  completion_price_micros: 60
+  active: true
+  synced_at: <%= 1.day.ago %>
+
+claude_haiku:
+  slug: "anthropic/claude-3.5-haiku"
+  name: "Claude 3.5 Haiku"
+  context_length: 200000
+  prompt_price_micros: 80
+  completion_price_micros: 400
+  active: true
+  synced_at: <%= 1.day.ago %>
+
+retired_model:
+  slug: "legacy/old-model"
+  name: "Old Model"
+  active: false

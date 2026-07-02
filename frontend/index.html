@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HuddleChat (dev)</title>
+    <script>
+      // Dev-only bootstrap; production injects window.HUDDLE_CHAT from Rails.
+      window.HUDDLE_CHAT = window.HUDDLE_CHAT || {
+        mount_path: "/chat",
+        api_base: "/chat/api/v1",
+        csrf_token: "dev",
+        default_model: "openai/gpt-4o-mini",
+        streaming: { transports: ["sse", "json"], default: "sse" },
+        user: { identifier: 1, name: "Dev User", email: "dev@example.com" },
+        is_admin: true,
+      };
+    </script>
+  </head>
+  <body>
+    <div id="huddle-chat-root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

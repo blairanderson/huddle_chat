@@ -8,3 +8,18 @@
 /test/dummy/log/*.log
 /test/dummy/storage/
 /test/dummy/tmp/
+
+# Frontend build tooling (the built bundle in app/assets/builds IS committed).
+/frontend/node_modules/
+/frontend/dist/
+Gemfile.lock
+
+# Secondary test host (transient runtime state only; app files ARE committed).
+/test/dummy_minimal/log/*
+/test/dummy_minimal/tmp/*
+/test/dummy_minimal/storage/*
+!/test/dummy_minimal/log/.keep
+
+# Never commit encryption keys from any test host.
+config/master.key
+**/config/master.key
