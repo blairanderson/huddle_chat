@@ -1,6 +1,16 @@
 # Omakase Ruby styling for Rails
 inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 
+AllCops:
+  Exclude:
+    # Generated files — not ours to style-enforce.
+    - "test/dummy/db/schema.rb"
+    - "test/dummy/db/migrate/*.rb"
+    - "test/dummy_minimal/**/*"
+    - "bin/**/*"
+    - "frontend/**/*"
+    - "vendor/**/*"
+
 # Overwrite or add rules to create your own house style
 #
 # # Use `[a, [b, c]]` not `[ a, [ b, c ] ]`
