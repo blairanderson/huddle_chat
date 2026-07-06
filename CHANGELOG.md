@@ -4,6 +4,8 @@ All notable changes to HuddleChat are documented here.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-07-06
+
 ### Changed — Rails 6.1 compatibility
 - Lowered the minimum supported Rails to **6.1** (`spec.add_dependency "rails",
   ">= 6.1", "< 9"`). The engine now mounts on hosts running Rails 6.1 through
