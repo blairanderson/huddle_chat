@@ -21,6 +21,7 @@ class CreateHuddleChatMessages < ActiveRecord::Migration[6.1]
     end
 
     add_index :huddle_chat_messages, :user_id
-    add_index :huddle_chat_messages, %i[resource_type resource_id]
+    add_index :huddle_chat_messages, %i[resource_type resource_id],
+      name: "idx_hc_messages_on_resource"
   end
 end
