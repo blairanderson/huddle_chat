@@ -11,7 +11,7 @@ analytics.
   app's `current_user` (Blazer pattern).
 - **React SPA + JSON API**, with token streaming over SSE (with cable and plain
   JSON fallbacks).
-- **Rails 7.1+ and 8.x**, Propshaft or Sprockets, no Node required on the host.
+- **Rails 6.1 through 8.x**, Propshaft or Sprockets, no Node required on the host.
 
 ## Installation
 

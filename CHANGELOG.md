@@ -4,6 +4,17 @@ All notable changes to HuddleChat are documented here.
 
 ## [Unreleased]
 
+### Changed — Rails 6.1 compatibility
+- Lowered the minimum supported Rails to **6.1** (`spec.add_dependency "rails",
+  ">= 6.1", "< 9"`). The engine now mounts on hosts running Rails 6.1 through
+  8.x.
+- Engine migrations declare `ActiveRecord::Migration[6.1]` so they run on the
+  oldest supported host.
+- Gave the composite `[resource_type, resource_id]` indexes on
+  `huddle_chat_conversations` and `huddle_chat_messages` explicit short names
+  (`idx_hc_conversations_on_resource`, `idx_hc_messages_on_resource`) to stay
+  within Postgres's 63-character identifier limit on older Rails.
+
 ### Fixed (host-compatibility hardening)
 - `HuddleChat.user_class` now resolves a configured class name with
   `safe_constantize`, so a host with **no user model** (or a not-yet-loaded /

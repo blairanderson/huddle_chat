@@ -14,8 +14,9 @@ bin/rails db:migrate       # prepares test/dummy
 bin/rails test             # should be all green
 ```
 
-Requirements: Ruby 3.4+, Rails 7.1–8.x. Node 18+ is only needed if you touch the
-frontend (`frontend/`).
+Requirements: the engine supports **Rails 6.1–8.x** on the host. Local
+development uses Ruby 3.4+ and the latest Rails; Node 18+ is only needed if you
+touch the frontend (`frontend/`).
 
 ## Running the app locally
 
