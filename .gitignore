@@ -23,3 +23,6 @@ Gemfile.lock
 # Never commit encryption keys from any test host.
 config/master.key
 **/config/master.key
+
+# Personal statusline config (not for git).
+.claude-statusline
