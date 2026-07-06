@@ -19,6 +19,6 @@ Gem::Specification.new do |spec|
     Dir["{app,config,db,lib}/**/*", "LICENSE", "Rakefile", "README.md"]
   end
 
-  spec.add_dependency "rails", ">= 7.1", "< 9"
+  spec.add_dependency "rails", ">= 6.1", "< 9"
   spec.add_dependency "faraday", "~> 2.0"
 end

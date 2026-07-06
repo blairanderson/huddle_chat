@@ -1,4 +1,4 @@
-class CreateHuddleChatModels < ActiveRecord::Migration[8.0]
+class CreateHuddleChatModels < ActiveRecord::Migration[6.1]
   def change
     create_table :huddle_chat_models do |t|
       t.string   :slug, null: false
