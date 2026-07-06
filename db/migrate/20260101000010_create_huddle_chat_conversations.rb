@@ -1,4 +1,4 @@
-class CreateHuddleChatConversations < ActiveRecord::Migration[8.0]
+class CreateHuddleChatConversations < ActiveRecord::Migration[6.1]
   def change
     create_table :huddle_chat_conversations do |t|
       t.string   :title

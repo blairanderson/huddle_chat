@@ -1,4 +1,4 @@
-class CreateHuddleChatMessages < ActiveRecord::Migration[8.0]
+class CreateHuddleChatMessages < ActiveRecord::Migration[6.1]
   def change
     create_table :huddle_chat_messages do |t|
       t.references :conversation, null: false,
