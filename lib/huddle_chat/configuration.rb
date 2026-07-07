@@ -25,12 +25,39 @@ module HuddleChat
   mattr_accessor :default_model,       default: "openai/gpt-4o-mini"
   mattr_accessor :available_models,    default: nil
 
+  # --- OpenRouter server tools + request passthrough ---
+  # web_search: attaches OpenRouter's `openrouter:web_search` server tool so
+  # models can search the live web when they decide it helps (billed per
+  # search on the shared key; the cost folds into usage tracking). Users can
+  # still turn it off per-conversation from the composer; `false` removes the
+  # feature entirely.
+  mattr_accessor :web_search,          default: true
+  # Options for the web_search tool, e.g. { engine: "exa", max_results: 5,
+  # allowed_domains: [...] }. See openrouter.ai/docs server-tools/web-search.
+  mattr_accessor :web_search_options,  default: {}
+  # fusion: attaches the `openrouter:fusion` server tool — a panel of models
+  # answers in parallel, a judge compares, and your model synthesizes. Off by
+  # default (each invocation bills several model calls).
+  mattr_accessor :fusion,              default: false
+  # Options for the fusion tool, e.g. { analysis_models: [...], max_tool_calls: 4 }.
+  mattr_accessor :fusion_options,      default: {}
+  # request_options: merged verbatim into every chat/completions request body,
+  # so hosts can use ANY OpenRouter feature without waiting for a wrapper —
+  # e.g. { reasoning: { effort: "high" }, provider: { sort: "throughput" } }.
+  # Core keys (model, messages, stream) always win over this hash.
+  mattr_accessor :request_options,     default: {}
+
   # --- Attribution on openrouter.ai activity ---
   mattr_accessor :app_name,            default: "HuddleChat"
   mattr_accessor :app_url
 
   # --- Streaming transport negotiation ---
   mattr_accessor :streaming,           default: :auto
+
+  # --- Starter prompts shown on the empty / new-chat view ---
+  # An array of strings; each renders as a clickable suggestion that opens a new
+  # chat with the composer pre-filled. Empty array => no suggestions.
+  mattr_accessor :default_prompts,     default: []
 
   # mattr_writer leaves the class variables undefined until first written;
   # initialize them so the lazy resolvers below can read them safely.

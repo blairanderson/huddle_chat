@@ -52,6 +52,7 @@ module HuddleChat
             prompt_tokens:     message.prompt_tokens,
             completion_tokens: message.completion_tokens,
             cost_micros:       message.cost_micros,
+            annotations:       message.annotations,
             completed_at:      message.completed_at,
             cancelled_at:      message.cancelled_at,
             error:             message.error,

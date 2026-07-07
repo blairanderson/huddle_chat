@@ -15,6 +15,7 @@ export default function App() {
   const [current, setCurrent] = useState<Conversation | null>(null);
   const [models, setModels] = useState<Model[]>([]);
   const [model, setModel] = useState<string>(boot.default_model);
+  const [prefill, setPrefill] = useState("");
 
   const loadList = useCallback(async () => {
     setList(await api.conversations(scope));
@@ -28,9 +29,10 @@ export default function App() {
     setCurrent(await api.conversation(id));
   };
 
-  const newChat = async () => {
+  const newChat = async (initial = "") => {
     const convo = await api.createConversation();
     setScope("mine");
+    setPrefill(initial);
     setCurrent({ ...convo, messages: [] });
     loadList();
   };
@@ -56,7 +58,7 @@ export default function App() {
           </div>
         </header>
         {scope === "mine" && (
-          <button className="hc-btn hc-new" onClick={newChat}>+ New chat</button>
+          <button className="hc-btn hc-new" onClick={() => newChat()}>+ New chat</button>
         )}
         <div className="hc-list">
           {list.map((c) => (
@@ -98,6 +100,7 @@ export default function App() {
           <ChatView
             key={current.id}
             conversation={current}
+            initialInput={prefill}
             models={models}
             model={model}
             setModel={setModel}
@@ -105,7 +108,19 @@ export default function App() {
             readOnly={scope === "team" && !current.mine}
           />
         ) : (
-          <div className="hc-empty">Select or start a conversation</div>
+          <div className="hc-empty hc-welcome">
+            <p className="hc-welcome-title">Start a new conversation</p>
+            {boot.default_prompts.length > 0 && (
+              <div className="hc-prompts">
+                {boot.default_prompts.map((p, i) => (
+                  <button key={i} className="hc-prompt" onClick={() => newChat(p)}>
+                    {p}
+                  </button>
+                ))}
+              </div>
+            )}
+            <button className="hc-btn hc-new" onClick={() => newChat()}>+ New chat</button>
+          </div>
         )}
       </main>
     </div>
@@ -114,6 +129,7 @@ export default function App() {
 
 function ChatView({
   conversation,
+  initialInput = "",
   models,
   model,
   setModel,
@@ -121,6 +137,7 @@ function ChatView({
   readOnly,
 }: {
   conversation: Conversation;
+  initialInput?: string;
   models: Model[];
   model: string;
   setModel: (m: string) => void;
@@ -131,7 +148,8 @@ function ChatView({
   const [streaming, setStreaming] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [published, setPublished] = useState(conversation.published);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(initialInput);
+  const [webSearch, setWebSearch] = useState(boot.web_search);
   const stopRef = useRef<{ stop: () => void } | null>(null);
   const threadRef = useRef<HTMLDivElement>(null);
 
@@ -161,7 +179,7 @@ function ChatView({
         setBusy(false);
         setMessages((m) => [...m, assistantMessage(acc || "⚠️ Something went wrong.")]);
       },
-    });
+    }, boot.web_search ? { webSearch } : {});
   };
 
   const togglePublish = async () => {
@@ -205,6 +223,15 @@ function ChatView({
 
       {!readOnly && (
         <div className="hc-composer">
+          {boot.web_search && (
+            <button
+              className={`hc-toggle ${webSearch ? "active" : ""}`}
+              title={webSearch ? "Web search on — the model can search the live web" : "Web search off"}
+              onClick={() => setWebSearch((v) => !v)}
+            >
+              🌐
+            </button>
+          )}
           <textarea
             value={input}
             placeholder="Message…"
@@ -225,12 +252,26 @@ function ChatView({
 }
 
 function MessageBubble({ message }: { message: Message }) {
+  const citations = (message.annotations ?? [])
+    .map((a) => a.url_citation)
+    .filter((c): c is NonNullable<typeof c> => !!c?.url);
+
   return (
     <div className={`hc-msg ${message.role}`}>
       <div className="role">{message.role}</div>
       <div className="body">
         <Markdown remarkPlugins={[remarkGfm]}>{message.content || ""}</Markdown>
       </div>
+      {citations.length > 0 && (
+        <div className="hc-sources">
+          <span className="hc-sources-label">Sources:</span>
+          {citations.map((c, i) => (
+            <a key={i} href={c.url} target="_blank" rel="noopener noreferrer">
+              {c.title || hostname(c.url)}
+            </a>
+          ))}
+        </div>
+      )}
       {message.completion_tokens != null && message.completion_tokens > 0 && (
         <div className="hc-usagetag">
           {message.model_slug} · {(message.prompt_tokens ?? 0) + (message.completion_tokens ?? 0)} tokens
@@ -278,13 +319,17 @@ function UsageDashboard() {
   );
 }
 
+function hostname(url: string): string {
+  try { return new URL(url).hostname; } catch { return url; }
+}
+
 let tempId = -1;
 const userMessage = (content: string): Message => stub("user", content);
 const assistantMessage = (content: string): Message => stub("assistant", content);
 function stub(role: Message["role"], content: string): Message {
   return {
     id: tempId--, role, content, model_slug: null, prompt_tokens: null,
-    completion_tokens: null, cost_micros: null, completed_at: null,
+    completion_tokens: null, cost_micros: null, annotations: null, completed_at: null,
     cancelled_at: null, error: null, created_at: new Date().toISOString(),
   };
 }

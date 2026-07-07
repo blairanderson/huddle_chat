@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_01_000012) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_01_000013) do
   create_table "huddle_chat_conversations", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "last_message_at"
@@ -27,6 +27,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000012) do
   end
 
   create_table "huddle_chat_messages", force: :cascade do |t|
+    t.text "annotations"
     t.datetime "cancelled_at"
     t.string "cancelled_by"
     t.datetime "completed_at"

@@ -4,25 +4,28 @@ module HuddleChat
   class AssistantReplyTest < ActiveSupport::TestCase
     include ActiveJob::TestHelper
 
-    # Yields the given deltas, then returns the given usage.
+    # Yields the given deltas, then returns a Result with the given usage.
     class FakeClient
-      def initialize(deltas:, usage:)
-        @deltas = deltas
-        @usage  = usage
+      def initialize(deltas:, usage:, annotations: [])
+        @deltas      = deltas
+        @usage       = usage
+        @annotations = annotations
       end
 
-      def stream_chat(messages:, model:, user: nil)
+      def stream_chat(messages:, model:, user: nil, tools: nil, extra: nil)
         @messages = messages
+        @tools    = tools
+        @extra    = extra
         @deltas.each { |d| yield d }
-        @usage
+        OpenRouter::Client::Result.new(usage: @usage, annotations: @annotations)
       end
 
-      attr_reader :messages
+      attr_reader :messages, :tools, :extra
     end
 
     # Yields one delta then aborts as if the client disconnected.
     class CancellingClient
-      def stream_chat(messages:, model:, user: nil)
+      def stream_chat(messages:, model:, user: nil, tools: nil, extra: nil)
         yield "partial "
         raise HuddleChat::StreamCancelled
       end
@@ -30,7 +33,7 @@ module HuddleChat
 
     # Fails partway through as if OpenRouter rejected the key.
     class FailingClient
-      def stream_chat(messages:, model:, user: nil)
+      def stream_chat(messages:, model:, user: nil, tools: nil, extra: nil)
         raise HuddleChat::OpenRouter::Error.new(401, "OpenRouter rejected the API key (401).")
       end
     end
@@ -98,6 +101,68 @@ module HuddleChat
       assert_no_enqueued_jobs only: AutotitleConversationJob do
         AssistantReply.new(conversation: untitled, model: "m", client: FailingClient.new).call { |_| }
       end
+    end
+
+    test "attaches the web search server tool by default" do
+      client = FakeClient.new(deltas: [ "x" ], usage: usage)
+      AssistantReply.new(conversation: conversations(:alice_private), model: "m", client: client).call { |_| }
+
+      assert_equal [ { type: "openrouter:web_search" } ], client.tools
+    end
+
+    test "per-message web_search: false removes the tool" do
+      client = FakeClient.new(deltas: [ "x" ], usage: usage)
+      AssistantReply.new(conversation: conversations(:alice_private), model: "m",
+                         client: client, web_search: false).call { |_| }
+
+      assert_nil client.tools
+    end
+
+    test "config web_search = false disables the tool even when the message asks for it" do
+      client = FakeClient.new(deltas: [ "x" ], usage: usage)
+      with_config(web_search: false) do
+        AssistantReply.new(conversation: conversations(:alice_private), model: "m",
+                           client: client, web_search: true).call { |_| }
+      end
+
+      assert_nil client.tools
+    end
+
+    test "web_search_options become the tool's parameters" do
+      client = FakeClient.new(deltas: [ "x" ], usage: usage)
+      with_config(web_search_options: { engine: "exa", max_results: 3 }) do
+        AssistantReply.new(conversation: conversations(:alice_private), model: "m", client: client).call { |_| }
+      end
+
+      assert_equal [ { type: "openrouter:web_search", parameters: { engine: "exa", max_results: 3 } } ],
+                   client.tools
+    end
+
+    test "fusion config attaches the fusion server tool" do
+      client = FakeClient.new(deltas: [ "x" ], usage: usage)
+      with_config(fusion: true, fusion_options: { max_tool_calls: 4 }) do
+        AssistantReply.new(conversation: conversations(:alice_private), model: "m", client: client).call { |_| }
+      end
+
+      assert_includes client.tools, { type: "openrouter:fusion", parameters: { max_tool_calls: 4 } }
+    end
+
+    test "request_options pass through to the client verbatim" do
+      client = FakeClient.new(deltas: [ "x" ], usage: usage)
+      with_config(request_options: { reasoning: { effort: "high" } }) do
+        AssistantReply.new(conversation: conversations(:alice_private), model: "m", client: client).call { |_| }
+      end
+
+      assert_equal({ reasoning: { effort: "high" } }, client.extra)
+    end
+
+    test "persists annotations returned by the client" do
+      citation = { "type" => "url_citation", "url_citation" => { "url" => "https://a.example", "title" => "A" } }
+      client = FakeClient.new(deltas: [ "x" ], usage: usage, annotations: [ citation ])
+
+      message = AssistantReply.new(conversation: conversations(:alice_private), model: "m", client: client).call { |_| }
+
+      assert_equal [ citation ], message.reload.annotations
     end
 
     test "updates the conversation last_message_at" do

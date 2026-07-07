@@ -11,6 +11,22 @@ module HuddleChat
       assert_includes response.body, %("name":"Alice")
     end
 
+    test "bootstrap includes configured default prompts" do
+      get "/huddle_chat", headers: { "X-User-Id" => users(:alice).id.to_s }
+      assert_response :success
+      assert_includes response.body, %("default_prompts":["Summarize this","Draft an email"])
+    end
+
+    test "bootstrap exposes the web_search capability flag" do
+      get "/huddle_chat", headers: { "X-User-Id" => users(:alice).id.to_s }
+      assert_includes response.body, %("web_search":true)
+
+      with_config(web_search: false) do
+        get "/huddle_chat", headers: { "X-User-Id" => users(:alice).id.to_s }
+        assert_includes response.body, %("web_search":false)
+      end
+    end
+
     test "client-side routes fall through to the shell" do
       get "/huddle_chat/c/123", headers: { "X-User-Id" => users(:alice).id.to_s }
       assert_response :success

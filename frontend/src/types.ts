@@ -3,6 +3,8 @@ export interface Bootstrap {
   api_base: string;
   csrf_token: string;
   default_model: string;
+  default_prompts: string[];
+  web_search: boolean;
   streaming: { transports: string[]; default: string };
   user: { identifier: number | string; name: string; email?: string } | null;
   is_admin: boolean;
@@ -21,6 +23,12 @@ export interface Conversation {
   messages?: Message[];
 }
 
+// Raw OpenRouter annotation, e.g. a url_citation from the web search tool.
+export interface Annotation {
+  type: string;
+  url_citation?: { url: string; title?: string | null; content?: string | null };
+}
+
 export interface Message {
   id: number;
   role: "user" | "assistant" | "system";
@@ -29,6 +37,7 @@ export interface Message {
   prompt_tokens: number | null;
   completion_tokens: number | null;
   cost_micros: number | null;
+  annotations: Annotation[] | null;
   completed_at: string | null;
   cancelled_at: string | null;
   error: string | null;

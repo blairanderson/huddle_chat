@@ -10,15 +10,26 @@ export interface StreamHandlers {
 // Picks a transport from the bootstrap capabilities. Tries SSE first (POST +
 // ReadableStream), and transparently falls back to a plain JSON request if the
 // live connection fails mid-flight. Stop via the returned controller.
+export interface SendOptions {
+  // Per-message override for the web search server tool; omit to use the
+  // server-configured default.
+  webSearch?: boolean;
+}
+
 export function sendMessage(
   conversationId: number,
   content: string,
   model: string,
   handlers: StreamHandlers,
+  options: SendOptions = {},
 ) {
   const controller = new AbortController();
   const url = `${boot.api_base}/conversations/${conversationId}/messages`;
-  const payload = JSON.stringify({ message: { content }, model });
+  const payload = JSON.stringify({
+    message: { content },
+    model,
+    ...(options.webSearch !== undefined ? { web_search: options.webSearch } : {}),
+  });
 
   const base = (accept: string): RequestInit => ({
     method: "POST",

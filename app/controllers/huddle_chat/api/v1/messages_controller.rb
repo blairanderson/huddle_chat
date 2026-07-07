@@ -36,13 +36,20 @@ module HuddleChat
           :json
         end
 
+        # Per-message override for the web search server tool: true/false when
+        # the client sent one, nil to defer to the configured default.
+        def web_search_param
+          return nil unless params.key?(:web_search)
+          ActiveModel::Type::Boolean.new.cast(params[:web_search])
+        end
+
         # Tier 1 — SSE. Holds the connection; streams deltas as they arrive.
         def reply_over_sse(conversation, model)
           response.headers["Content-Type"]  = "text/event-stream"
           response.headers["Cache-Control"] = "no-cache"
 
           reply = AssistantReply.new(
-            conversation: conversation, model: model,
+            conversation: conversation, model: model, web_search: web_search_param,
             user: current_huddle_user, cancelled_by: user_display_name(current_huddle_user)
           )
 
@@ -59,13 +66,15 @@ module HuddleChat
 
         # Tier 2 — cable. Enqueue the job; tokens arrive over the socket.
         def reply_over_cable(conversation, model)
-          GetNextAiMessageJob.perform_later(conversation.id, model: model, user_id: current_huddle_user.id)
+          GetNextAiMessageJob.perform_later(conversation.id, model: model, user_id: current_huddle_user.id,
+                                            web_search: web_search_param)
           head :accepted
         end
 
         # Tier 3 — JSON. Synchronous; returns the full assistant message.
         def reply_as_json(conversation, model)
-          reply = AssistantReply.new(conversation: conversation, model: model, user: current_huddle_user)
+          reply = AssistantReply.new(conversation: conversation, model: model, user: current_huddle_user,
+                                     web_search: web_search_param)
           message = reply.call
           render json: { message: message_json(message), title: conversation.reload.title }
         end

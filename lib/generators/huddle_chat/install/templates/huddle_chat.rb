@@ -22,8 +22,31 @@ HuddleChat.configure do |c|
   c.default_model        = "openai/gpt-4o-mini"
   c.available_models     = nil              # nil = allow all; or an allowlist of slugs
 
+  # --- OpenRouter server tools + request passthrough ---
+  # Web search: models search the live web when it helps (billed per search,
+  # ~$0.005; folds into usage tracking). Users get a per-conversation toggle;
+  # set false to remove the feature entirely.
+  c.web_search           = true
+  # c.web_search_options = { engine: "exa", max_results: 5 }
+
+  # Fusion: a panel of models answers in parallel, a judge compares, and your
+  # model synthesizes the final answer. Off by default (bills several calls).
+  # c.fusion             = true
+  # c.fusion_options     = { analysis_models: ["openai/gpt-4o", "google/gemini-2.0-flash-001"] }
+
+  # Merged verbatim into every chat request body — use ANY OpenRouter feature:
+  # c.request_options    = { reasoning: { effort: "high" }, provider: { sort: "throughput" } }
+
   # --- Streaming transport (:auto | :sse | :cable | :off) ---
   c.streaming            = :auto
+
+  # --- Starter prompts on the empty / new-chat view ---
+  # Clickable suggestions that open a new chat with the composer pre-filled.
+  # c.default_prompts    = [
+  #   "Summarize this document",
+  #   "Draft a reply to this email",
+  #   "Explain this code"
+  # ]
 
   # --- Attribution on openrouter.ai activity ---
   c.app_name             = "HuddleChat"

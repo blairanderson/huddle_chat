@@ -3,19 +3,6 @@ require "json"
 
 module HuddleChat
   module OpenRouter
-    # Raised for any non-2xx OpenRouter response (bad/missing key, rate limit,
-    # provider outage). Carries the HTTP status and a human-readable message so
-    # transports can persist it to Message#error and show the developer/user a
-    # real cause instead of a silent empty reply.
-    class Error < StandardError
-      attr_reader :status
-
-      def initialize(status, message)
-        @status = status
-        super(message)
-      end
-    end
-
     # Thin wrapper over OpenRouter's OpenAI-compatible API. Handles the single
     # shared server key, attribution headers, SSE parsing for streaming, and a
     # plain (non-streaming) completion used for autotitling.
@@ -28,6 +15,11 @@ module HuddleChat
         end
       end
 
+      # What a streamed completion produced besides the yielded deltas:
+      # token/cost usage plus any annotations (e.g. url_citation entries from
+      # the openrouter:web_search server tool).
+      Result = Struct.new(:usage, :annotations, keyword_init: true)
+
       def initialize(api_key: HuddleChat.openrouter_api_key,
                      app_name: HuddleChat.app_name,
                      app_url: HuddleChat.app_url)
@@ -37,14 +29,25 @@ module HuddleChat
       end
 
       # Streams a chat completion. Yields content deltas as they arrive and
-      # returns a Usage struct (zeros if the provider reported none).
-      def stream_chat(messages:, model:, user: nil, &block)
-        usage  = Usage.zero
+      # returns a Result (usage + annotations; zeros/empty if the provider
+      # reported none).
+      #
+      # tools: OpenRouter tool definitions (e.g. server tools such as
+      #   { type: "openrouter:web_search" }) attached to the request.
+      # extra: arbitrary params merged into the request body — full access to
+      #   the OpenRouter API surface (reasoning, provider routing, plugins…).
+      #   Core keys (model, messages, stream) always win.
+      def stream_chat(messages:, model:, user: nil, tools: nil, extra: nil, &block)
+        result = Result.new(usage: Usage.zero, annotations: [])
         buffer = +""
         raw    = +""
 
-        body = { model: model, messages: messages, stream: true, usage: { include: true } }
-        body[:user] = user if user
+        body = {}
+        body.merge!(extra.deep_symbolize_keys) if extra.present?
+        body[:tools] = tools if tools.present?
+        body[:user]  = user  if user
+        body[:usage] ||= { include: true }
+        body.merge!(model: model, messages: messages, stream: true)
 
         response = connection.post("chat/completions") do |req|
           apply_headers(req)
@@ -52,12 +55,12 @@ module HuddleChat
           req.options.on_data = proc do |chunk, _received|
             raw << chunk
             buffer << chunk
-            consume_events(buffer, usage, &block)
+            consume_events(buffer, result, &block)
           end
         end
 
         raise error_for(response.status, raw) unless response.success?
-        usage
+        result
       end
 
       # Non-streaming completion — returns the full assistant text.
@@ -91,9 +94,9 @@ module HuddleChat
       end
 
       # Consumes every complete `\n\n`-terminated SSE event from the buffer,
-      # yielding content deltas and folding usage in. Leaves any trailing
-      # partial event in the buffer for the next chunk.
-      def consume_events(buffer, usage)
+      # yielding content deltas and folding usage + annotations in. Leaves any
+      # trailing partial event in the buffer for the next chunk.
+      def consume_events(buffer, result)
         while (idx = buffer.index("\n\n"))
           event = buffer.slice!(0, idx + 2)
           event.each_line do |line|
@@ -110,8 +113,20 @@ module HuddleChat
             if (delta = json.dig("choices", 0, "delta", "content"))
               yield delta if block_given?
             end
-            fold_usage(usage, json["usage"])
+            fold_annotations(result.annotations, json.dig("choices", 0, "delta", "annotations"))
+            fold_usage(result.usage, json["usage"])
           end
+        end
+      end
+
+      # Accumulates annotations (url_citation entries from web search),
+      # deduping by URL since providers may repeat them across deltas.
+      def fold_annotations(annotations, reported)
+        return unless reported.is_a?(Array)
+        reported.each do |annotation|
+          key = annotation.dig("url_citation", "url") || annotation
+          next if annotations.any? { |a| (a.dig("url_citation", "url") || a) == key }
+          annotations << annotation
         end
       end
 

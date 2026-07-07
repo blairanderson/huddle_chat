@@ -4,6 +4,15 @@ module HuddleChat
 
     ROLES = %w[user assistant system].freeze
 
+    # OpenRouter annotations (url_citation entries from web search) as a raw
+    # JSON array. Positional coder syntax was removed in Rails 7.2; the
+    # keyword form arrived in 7.1 — support both for Rails 6.1 hosts.
+    if ActiveRecord.gem_version >= Gem::Version.new("7.1")
+      serialize :annotations, coder: JSON
+    else
+      serialize :annotations, JSON
+    end
+
     belongs_to :conversation
 
     validates :role, inclusion: { in: ROLES }

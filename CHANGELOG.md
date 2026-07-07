@@ -4,6 +4,31 @@ All notable changes to HuddleChat are documented here.
 
 ## [Unreleased]
 
+### Added
+- **Web search**: OpenRouter's `openrouter:web_search` server tool is attached
+  by default (`HuddleChat.web_search`), so models can search the live web when
+  it helps. Users get a 🌐 composer toggle per conversation; source citations
+  (`url_citation` annotations) are persisted on the message and rendered as
+  links under the reply. Tune via `HuddleChat.web_search_options`.
+- **Fusion**: opt-in `openrouter:fusion` server tool (`HuddleChat.fusion` +
+  `fusion_options`) — a panel of models answers in parallel, a judge compares,
+  and the chat model synthesizes the final answer.
+- **Full OpenRouter API passthrough**: `HuddleChat.request_options` is merged
+  verbatim into every chat request body (reasoning effort, provider routing,
+  transforms, plugins, …). Core keys (`model`, `messages`, `stream`) always win.
+- Migration: `annotations` text column on `huddle_chat_messages` (JSON-serialized
+  array of OpenRouter annotations). Run `bin/rails huddle_chat:install:migrations db:migrate`
+  when upgrading.
+
+### Fixed
+- `HuddleChat::OpenRouter::Error` moved to its own file so Zeitwerk can autoload
+  it regardless of load order (previously referencing it before
+  `OpenRouter::Client` raised `NameError`).
+- Configurable **starter prompts**: `HuddleChat.default_prompts` (an array of
+  strings) renders clickable suggestions on the empty / new-chat view. Clicking
+  one opens a new conversation with the composer pre-filled. Surfaced through the
+  SPA bootstrap payload; empty by default.
+
 ## [0.2.0] - 2026-07-06
 
 ### Changed — Rails 6.1 compatibility

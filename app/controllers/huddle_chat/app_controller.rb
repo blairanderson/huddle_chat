@@ -15,6 +15,8 @@ module HuddleChat
         api_base:   huddle_chat.root_path.chomp("/") + "/api/v1",
         csrf_token: form_authenticity_token,
         default_model: HuddleChat.default_model,
+        default_prompts: Array(HuddleChat.default_prompts).map(&:to_s),
+        web_search: !!HuddleChat.web_search,
         streaming: streaming_config,
         user: user && {
           identifier: user.id,

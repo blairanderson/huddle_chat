@@ -26,3 +26,15 @@ if ActiveSupport::TestCase.respond_to?(:fixture_paths=)
 
   ActiveSupport::TestCase.fixtures :all
 end
+
+class ActiveSupport::TestCase
+  # Temporarily overrides HuddleChat module-level settings, restoring the
+  # previous values afterwards (they are global, so leaks poison other tests).
+  def with_config(**settings)
+    previous = settings.keys.index_with { |key| HuddleChat.public_send(key) }
+    settings.each { |key, value| HuddleChat.public_send("#{key}=", value) }
+    yield
+  ensure
+    previous.each { |key, value| HuddleChat.public_send("#{key}=", value) }
+  end
+end

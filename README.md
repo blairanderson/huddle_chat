@@ -59,11 +59,49 @@ HuddleChat.configure do |c|
   c.default_model      = "openai/gpt-4o-mini"
   c.available_models   = nil                     # nil = all; or an allowlist of slugs
 
+  c.web_search         = true                    # models can search the live web
+  # c.web_search_options = { engine: "exa", max_results: 5 }
+  # c.fusion             = true                  # multi-model deliberation
+  # c.request_options    = { reasoning: { effort: "high" } } # any OpenRouter param
+
   c.streaming          = :auto                   # :auto | :sse | :cable | :off
   c.app_name           = "HuddleChat"
   c.app_url            = "https://your-app.example.com"
+
+  c.default_prompts    = [                        # starter suggestions on a new chat
+    "Summarize this document",
+    "Draft a reply to this email"
+  ]
 end
 ```
+
+### Web search, fusion, and the full OpenRouter API
+
+HuddleChat attaches OpenRouter [server tools](https://openrouter.ai/docs/guides/features/server-tools/web-search)
+to every chat request:
+
+- **Web search** (`c.web_search`, on by default) — the model searches the live
+  web when it decides that helps, and replies come back with source citations
+  rendered under the message. Users get a 🌐 toggle in the composer to turn it
+  off per-conversation; set `c.web_search = false` to remove the feature
+  entirely. Searches bill ~$0.005 on the shared key and fold into the usage
+  dashboard like any other cost. Tune with `c.web_search_options`
+  (`engine`, `max_results`, `allowed_domains`, …).
+- **Fusion** (`c.fusion`, off by default) — OpenRouter's
+  [multi-model deliberation](https://openrouter.ai/docs/guides/features/server-tools/fusion):
+  a panel of models answers in parallel, a judge compares, and your model
+  synthesizes the final answer. Configure the panel with `c.fusion_options`.
+- **Everything else** (`c.request_options`) — merged verbatim into every
+  `chat/completions` request body, so any OpenRouter feature works without
+  waiting for a wrapper: `reasoning`, `provider` routing, `transforms`,
+  `plugins`, and whatever ships next. Core keys (`model`, `messages`,
+  `stream`) always win.
+
+### Starter prompts
+
+`default_prompts` is a list of strings shown as clickable suggestions on the
+empty / new-chat view. Clicking one opens a new conversation with the composer
+pre-filled. Leave it empty (the default) for no suggestions.
 
 ### Ownership model
 

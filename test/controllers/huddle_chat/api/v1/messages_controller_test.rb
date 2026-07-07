@@ -59,6 +59,24 @@ module HuddleChat
           assert_response :accepted
         end
 
+        test "attaches the web search server tool to the OpenRouter request by default" do
+          stub = stub_request(:post, "https://openrouter.ai/api/v1/chat/completions")
+            .with { |req| JSON.parse(req.body)["tools"] == [ { "type" => "openrouter:web_search" } ] }
+            .to_return(status: 200, body: SSE_BODY, headers: { "Content-Type" => "text/event-stream" })
+
+          post_message(headers: { "Accept" => "application/json" })
+          assert_requested(stub)
+        end
+
+        test "web_search: false param removes the tool for that message" do
+          stub = stub_request(:post, "https://openrouter.ai/api/v1/chat/completions")
+            .with { |req| !JSON.parse(req.body).key?("tools") }
+            .to_return(status: 200, body: SSE_BODY, headers: { "Content-Type" => "text/event-stream" })
+
+          post_message(headers: { "Accept" => "application/json" }, params: { web_search: false })
+          assert_requested(stub)
+        end
+
         test "persists the user message before replying" do
           stub_openrouter
           assert_difference -> { Message.where(role: "user").count }, 1 do
