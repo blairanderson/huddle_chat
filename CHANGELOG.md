@@ -5,6 +5,11 @@ All notable changes to HuddleChat are documented here.
 ## [Unreleased]
 
 ### Added
+- **Self-refreshing model catalog**: the models endpoint now populates itself —
+  an empty catalog syncs inline from OpenRouter on first request (no more
+  single-model picker on fresh installs), a stale one (> 24h) serves the cache
+  and refreshes via `SyncModelsJob` in the background, and sync failures
+  degrade to the cached list. Manual/scheduled syncing is no longer required.
 - **Web search**: OpenRouter's `openrouter:web_search` server tool is attached
   by default (`HuddleChat.web_search`), so models can search the live web when
   it helps. Users get a 🌐 composer toggle per conversation; source citations

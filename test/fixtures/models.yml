@@ -5,7 +5,7 @@ gpt4o_mini:
   prompt_price_micros: 15
   completion_price_micros: 60
   active: true
-  synced_at: <%= 1.day.ago %>
+  synced_at: <%= 1.hour.ago %>
 
 claude_haiku:
   slug: "anthropic/claude-3.5-haiku"
@@ -14,7 +14,7 @@ claude_haiku:
   prompt_price_micros: 80
   completion_price_micros: 400
   active: true
-  synced_at: <%= 1.day.ago %>
+  synced_at: <%= 1.hour.ago %>
 
 retired_model:
   slug: "legacy/old-model"

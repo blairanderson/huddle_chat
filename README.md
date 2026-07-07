@@ -137,11 +137,21 @@ these up by user and model. HuddleChat also sends OpenRouter a hashed `user`
 attribution field so OpenRouter's own dashboard segments by user — without
 leaking your raw user ids.
 
-## Refreshing the model catalog
+## The model catalog
 
-`bin/rails huddle_chat:sync_models` calls OpenRouter's `GET /models`. Schedule a
-daily refresh with your host's recurring scheduler (e.g. Solid Queue's
-`config/recurring.yml`), calling `HuddleChat::SyncModelsJob`.
+The model picker lists OpenRouter's full catalog (hundreds of models), cached
+in the `huddle_chat_models` table and kept fresh automatically:
+
+- **Empty catalog** (fresh install) — the first `GET /models` request syncs
+  inline from OpenRouter, so the picker is populated with zero setup.
+- **Stale catalog** (older than 24 hours) — requests serve the cached list and
+  enqueue `HuddleChat::SyncModelsJob` to refresh in the background.
+- **Sync failure** — degrades to whatever is cached; the picker falls back to
+  `default_model`.
+
+Restrict what users can pick with `c.available_models = [...]` (an allowlist
+of slugs). You can still force a refresh manually with
+`bin/rails huddle_chat:sync_models` or schedule one, but neither is required.
 
 ## Development
 
