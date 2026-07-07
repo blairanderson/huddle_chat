@@ -2,7 +2,7 @@
 
 All notable changes to HuddleChat are documented here.
 
-## [Unreleased]
+## [0.3.0] - 2026-07-07
 
 ### Upgrading from 0.2.0
 

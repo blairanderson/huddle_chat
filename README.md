@@ -17,7 +17,7 @@ analytics.
 
 ```ruby
 # Gemfile
-gem "huddle_chat", github: "blairanderson/huddle_chat", tag: "v0.2.0"
+gem "huddle_chat", github: "blairanderson/huddle_chat", tag: "v0.3.0"
 ```
 
 ```bash
