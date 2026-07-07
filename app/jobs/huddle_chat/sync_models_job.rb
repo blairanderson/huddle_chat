@@ -10,6 +10,7 @@ module HuddleChat
       OpenRouter::Client.new.models.each do |m|
         slug = m["id"]
         next if slug.blank?
+        next unless text_chat_model?(m)
 
         pricing = m["pricing"] || {}
         record  = Model.find_or_initialize_by(slug: slug)
@@ -30,6 +31,24 @@ module HuddleChat
     end
 
     private
+
+    # HuddleChat is a text chat: the composer sends text and the thread
+    # renders text. Keep only models that accept text in and produce text out,
+    # excluding TTS/audio and image-generation models the UI can't use.
+    # Vision models (text+image->text) still qualify — they take text prompts.
+    def text_chat_model?(m)
+      arch    = m["architecture"] || {}
+      inputs  = arch["input_modalities"]
+      outputs = arch["output_modalities"]
+
+      if inputs.is_a?(Array) && outputs.is_a?(Array)
+        inputs.include?("text") && outputs.include?("text")
+      else
+        # Legacy shape: a "modality" string like "text+image->text".
+        input, _, output = (arch["modality"] || "text->text").partition("->")
+        input.include?("text") && output.include?("text")
+      end
+    end
 
     def price_to_micros(value)
       return nil if value.nil?

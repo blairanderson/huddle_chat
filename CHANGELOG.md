@@ -10,6 +10,10 @@ All notable changes to HuddleChat are documented here.
   single-model picker on fresh installs), a stale one (> 24h) serves the cache
   and refreshes via `SyncModelsJob` in the background, and sync failures
   degrade to the cached list. Manual/scheduled syncing is no longer required.
+- The catalog sync now filters to **text-in/text-out chat models** using
+  OpenRouter's `architecture` modality metadata — TTS/audio-output,
+  image-generation, and audio-transcription models never reach the picker.
+  Vision models (text+image input, text output) remain available.
 - **Web search**: OpenRouter's `openrouter:web_search` server tool is attached
   by default (`HuddleChat.web_search`), so models can search the live web when
   it helps. Users get a 🌐 composer toggle per conversation; source citations

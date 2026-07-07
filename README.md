@@ -140,7 +140,10 @@ leaking your raw user ids.
 ## The model catalog
 
 The model picker lists OpenRouter's full catalog (hundreds of models), cached
-in the `huddle_chat_models` table and kept fresh automatically:
+in the `huddle_chat_models` table and kept fresh automatically. Only
+**text-in/text-out chat models** are cached — TTS, image-generation, and
+transcription models are filtered out at sync time (vision models that accept
+text prompts and reply in text are kept):
 
 - **Empty catalog** (fresh install) — the first `GET /models` request syncs
   inline from OpenRouter, so the picker is populated with zero setup.
