@@ -2,6 +2,15 @@
 
 All notable changes to HuddleChat are documented here.
 
+## [Unreleased]
+
+### Changed
+
+- Deleting a chat from the sidebar now asks for confirmation (native browser
+  confirm dialog) before deleting. Frontend-only change shipped in the
+  prebuilt bundle — no operator action required; existing and fresh installs
+  pick it up on gem upgrade.
+
 ## [0.3.0] - 2026-07-07
 
 ### Upgrading from 0.2.0

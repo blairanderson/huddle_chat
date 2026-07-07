@@ -38,6 +38,7 @@ export default function App() {
   };
 
   const remove = async (id: number) => {
+    if (!window.confirm("Delete this chat? This cannot be undone.")) return;
     await api.deleteConversation(id);
     if (current?.id === id) setCurrent(null);
     loadList();
