@@ -4,6 +4,30 @@ All notable changes to HuddleChat are documented here.
 
 ## [Unreleased]
 
+### Upgrading from 0.2.0
+
+Existing installations must take two actions:
+
+1. **Run the new migration** (adds `annotations` to `huddle_chat_messages`):
+
+   ```sh
+   bin/rails huddle_chat:install:migrations db:migrate
+   ```
+
+2. **Decide on web search.** It is **on by default** and each search the
+   model performs bills ~$0.005 to your OpenRouter key (visible in the usage
+   dashboard like any other cost). To turn it off:
+
+   ```ruby
+   # config/initializers/huddle_chat.rb
+   c.web_search = false
+   ```
+
+No other action required: new config options (`web_search_options`, `fusion`,
+`fusion_options`, `request_options`) default to off/empty, and the model
+catalog now maintains itself — you can delete any scheduled
+`huddle_chat:sync_models` cron/recurring entry, though keeping it is harmless.
+
 ### Added
 - **Self-refreshing model catalog**: the models endpoint now populates itself —
   an empty catalog syncs inline from OpenRouter on first request (no more
